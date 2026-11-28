@@ -1,0 +1,2 @@
+// Photography Quiz components
+export {}
