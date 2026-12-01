@@ -1,7 +1,14 @@
 import { NavLink } from 'react-router-dom'
-import { User } from 'lucide-react'
+import { LogOut, User } from 'lucide-react'
+import { useAuth } from '../../context/authContextValue'
 
 export default function Header() {
+  const { user, signOut, authError, isSupabaseConfigured } = useAuth()
+
+  const handleSignOut = async () => {
+    await signOut()
+  }
+
   const navItems = [
     { path: '/', label: 'Home' },
     { path: '/learn', label: 'Courses' },
@@ -75,8 +82,8 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Dashboard access */}
-        <div className="flex items-center shrink-0">
+        {/* Dashboard and account access */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <NavLink
             to="/dashboard"
             aria-label="Open Dashboard"
@@ -95,8 +102,31 @@ export default function Header() {
               Dashboard
             </span>
           </NavLink>
+          {user ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              title={`Sign out${user.email ? ` (${user.email})` : ''}`}
+              aria-label="Sign out"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-md border border-[#DCD3C4] bg-[#E8E0D0] hover:bg-[#DDD4C2] flex items-center justify-center focus-ring-ivory"
+            >
+              <LogOut className="w-4 h-4 text-[#242321]" />
+            </button>
+          ) : (
+            <NavLink
+              to="/auth"
+              className="px-2 py-2 sm:px-3 sm:py-2 rounded-md border border-[#DCD3C4] bg-[#E8E0D0] hover:bg-[#DDD4C2] text-[10px] sm:text-xs font-sans font-medium text-[#242321] whitespace-nowrap focus-ring-ivory"
+            >
+              {isSupabaseConfigured ? 'Sign in' : 'Account'}
+            </NavLink>
+          )}
         </div>
       </div>
+      {authError && (
+        <p role="alert" className="max-w-7xl mx-auto px-4 sm:px-8 pb-2 text-[11px] text-[#991B1B]">
+          {authError}
+        </p>
+      )}
     </header>
   )
 }

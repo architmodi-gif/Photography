@@ -1,22 +1,22 @@
-import { useSearchParams } from 'react-router-dom'
+import { useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Sliders,
   Compass,
-  Sparkles
+  Sparkles,
+  Camera,
+  ScanLine
 } from 'lucide-react'
 import { VirtualCameraSimulator } from '../components/simulator'
 import { SmartCameraGuide } from '../components/camera-guide'
 import { AIPhotoMentor } from '../components/simulator'
+import PhotoLab from '../components/practice/PhotoLab'
+import PhotoAnalysis from '../components/practice/PhotoAnalysis'
 
 export default function PracticePage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const tabButtonRefs = useRef({})
   const tabParam = searchParams.get('tab')
-  const validTabs = ['simulator', 'guide', 'mentor']
-  const activeTab = validTabs.includes(tabParam) ? tabParam : 'simulator'
-
-  const handleTabChange = (tabId) => {
-    setSearchParams({ tab: tabId })
-  }
 
   const labTabs = [
     {
@@ -24,7 +24,7 @@ export default function PracticePage() {
       label: 'Virtual Camera Simulator',
       icon: Sliders,
       badge: 'SIMULATED SCENE',
-      description: 'Explore how exposure settings can affect a photo.'
+      description: 'Explore how exposure settings can affect a simulated scene.'
     },
     {
       id: 'guide',
@@ -38,9 +38,45 @@ export default function PracticePage() {
       label: 'AI Photo Mentor',
       icon: Sparkles,
       badge: 'EXAMPLE FEEDBACK',
-      description: 'Read sample notes about exposure and composition.'
+      description: 'Explore authored sample notes; this is not live photo analysis.'
+    },
+    {
+      id: 'photo-lab',
+      label: 'Photo Lab',
+      icon: Camera,
+      badge: 'LOCAL SIMULATION',
+      description: 'Use your own photo to experiment with visual camera-setting effects.'
+    },
+    {
+      id: 'analysis',
+      label: 'AI Photo Analysis',
+      icon: ScanLine,
+      badge: 'SERVICE NOT CONNECTED',
+      description: 'A separate vision-analysis experience awaiting a secure backend.'
     }
   ]
+  const activeTab = labTabs.some((tab) => tab.id === tabParam) ? tabParam : 'simulator'
+  const activeTabDetails = labTabs.find((tab) => tab.id === activeTab)
+
+  const handleTabChange = (tabId) => {
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.set('tab', tabId)
+    setSearchParams(nextParams)
+  }
+
+  const handleTabKeyDown = (event, currentIndex) => {
+    let nextIndex = currentIndex
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % labTabs.length
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + labTabs.length) % labTabs.length
+    else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = labTabs.length - 1
+    else return
+
+    event.preventDefault()
+    const nextTab = labTabs[nextIndex]
+    tabButtonRefs.current[nextTab.id]?.focus()
+    handleTabChange(nextTab.id)
+  }
 
   return (
     <div className="space-y-8 sm:space-y-12 pb-24">
@@ -56,20 +92,30 @@ export default function PracticePage() {
         </h1>
 
         <p className="text-sm sm:text-base text-[#6E675D] max-w-2xl leading-relaxed">
-          Explore a camera settings simulation, practise using a level guide, and read sample photo feedback. The mentor does not provide live AI analysis.
+          Explore camera tools, practise with your own photos, and review learning examples. The Photo Mentor and AI Photo Analysis are separate experiences.
         </p>
 
-        {/* Workstation Tab Bar */}
-        <div className="pt-4 flex flex-wrap gap-2">
+        <div
+          role="tablist"
+          aria-label="Practice tools"
+          className="flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain pt-4 pb-2"
+        >
           {labTabs.map((tab) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
             return (
               <button
                 key={tab.id}
+                ref={(element) => { tabButtonRefs.current[tab.id] = element }}
                 type="button"
+                role="tab"
+                id={`practice-tab-${tab.id}`}
+                aria-selected={isActive}
+                aria-controls="practice-tool-panel"
+                tabIndex={isActive ? 0 : -1}
                 onClick={() => handleTabChange(tab.id)}
-                className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#242321] ${
+                onKeyDown={(event) => handleTabKeyDown(event, labTabs.indexOf(tab))}
+                className={`flex shrink-0 snap-start items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-mono uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#242321] ${
                   isActive
                     ? 'bg-[#242321] text-[#F2EBDD] font-bold shadow-sm'
                     : 'bg-[#E8E0D0] text-[#242321] border border-[#DCD3C4] hover:bg-[#DDD4C3]'
@@ -83,8 +129,20 @@ export default function PracticePage() {
         </div>
       </section>
 
-      {/* Active Workstation Render */}
-      <section className="space-y-6">
+      <section
+        id="practice-tool-panel"
+        role="tabpanel"
+        aria-labelledby={`practice-tab-${activeTab}`}
+        tabIndex={0}
+        className="min-w-0 space-y-6"
+      >
+        <div className="flex flex-col gap-3 border-b border-[#DCD3C4] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-2xl text-sm leading-relaxed text-[#6E675D]">{activeTabDetails.description}</p>
+          <span className="self-start rounded-full border border-[#DCD3C4] bg-[#E8E0D0] px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[#C77B43]">
+            {activeTabDetails.badge}
+          </span>
+        </div>
+
         {activeTab === 'simulator' && (
           <div className="space-y-4">
             <VirtualCameraSimulator />
@@ -102,6 +160,10 @@ export default function PracticePage() {
             <AIPhotoMentor />
           </div>
         )}
+
+        {activeTab === 'photo-lab' && <PhotoLab />}
+
+        {activeTab === 'analysis' && <PhotoAnalysis />}
       </section>
 
       {/* Lab Curriculum Cross-Reference Card */}
@@ -111,15 +173,15 @@ export default function PracticePage() {
             Try it in a photo
           </span>
           <p className="text-[#6E675D] max-w-xl leading-relaxed font-sans">
-            The simulator connects with the lessons on exposure and composition. Try one of the daily photography challenges to practise in the field.
+            Try a setting in the Photo Lab, then take the idea into the field with one of the daily photography challenges.
           </p>
         </div>
-        <a
-          href="/challenges"
+        <Link
+          to="/challenges"
           className="px-4 py-2 rounded-lg bg-[#242321] text-[#F2EBDD] text-xs font-mono uppercase tracking-wider font-semibold hover:bg-[#3D3A36] transition-colors shrink-0"
         >
           View today's challenge &rarr;
-        </a>
+        </Link>
       </section>
     </div>
   )

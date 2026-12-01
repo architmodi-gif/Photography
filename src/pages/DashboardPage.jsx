@@ -10,10 +10,21 @@ import {
   Images
 } from 'lucide-react'
 import { useLearning } from '../context'
+import { useAuth } from '../context/authContextValue'
 import { coursesData } from '../data/coursesData'
 
 export default function DashboardPage() {
-  const { completedLessons, quizResults, challengeSubmissions, galleryStudies } = useLearning()
+  const {
+    completedLessons,
+    quizResults,
+    challengeSubmissions,
+    galleryStudies,
+    syncStatus,
+    syncError,
+    retrySync,
+    isAuthenticated
+  } = useLearning()
+  const { user, profile, profileError } = useAuth()
   const allLessons = coursesData.flatMap((course) => course.lessons.map((lesson) => ({ course, lesson })))
   const validLessonKeys = new Set(allLessons.map(({ course, lesson }) => `${course.id}/${lesson.id}`))
   const completedLessonCount = new Set(completedLessons.filter((key) => validLessonKeys.has(key))).size
@@ -42,7 +53,7 @@ export default function DashboardPage() {
     return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
   })
   const data = {
-    studentName: 'Your learning dashboard',
+    studentName: profile?.display_name || user?.email || 'Your learning dashboard',
     fellowshipRank: 'Photography learner',
     enrollmentDate: 'Self-paced study',
     localDate,
@@ -91,7 +102,7 @@ export default function DashboardPage() {
           <div className="px-3 py-1.5 sm:py-2 rounded-lg bg-[#E8E0D0] border border-[#DCD3C4] flex items-center space-x-2 font-mono text-xs text-[#242321]">
             <Flame className={`w-4 h-4 shrink-0 ${data.streakDays > 0 ? 'text-[#C77B43]' : 'text-[#6E675D]'}`} />
             <span>
-              PROGRESS SAVED ON THIS DEVICE
+              {isAuthenticated ? 'ACCOUNT PROGRESS' : 'PROGRESS SAVED ON THIS DEVICE'}
             </span>
           </div>
 
@@ -99,6 +110,49 @@ export default function DashboardPage() {
             SESSION: <strong className="text-[#242321]">{data.localDate}</strong>
           </div>
         </div>
+      </section>
+
+      <section
+        aria-live="polite"
+        className={`rounded-lg border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          !isAuthenticated
+            ? 'bg-[#E8E0D0] border-[#DCD3C4]'
+            : syncStatus === 'synced'
+              ? 'bg-[#DCFCE7] border-[#166534]/30'
+              : syncStatus === 'error' || syncStatus === 'conflict'
+                ? 'bg-[#FEE2E2] border-[#991B1B]/30'
+                : 'bg-[#E8E0D0] border-[#DCD3C4]'
+        }`}
+      >
+        <div className="min-w-0">
+          <p className="text-xs font-mono uppercase tracking-wider text-[#242321]">
+            {!isAuthenticated
+              ? 'Guest learning'
+              : syncStatus === 'synced'
+                ? 'Progress synced'
+                : syncStatus === 'conflict'
+                  ? 'Progress needs attention'
+                  : syncStatus === 'error'
+                    ? 'Sync paused'
+                    : 'Syncing progress…'}
+          </p>
+          <p className="text-xs text-[#6E675D] mt-1 leading-relaxed">
+            {!isAuthenticated
+              ? 'Your progress stays on this device. Sign in to sync lessons and quiz results across devices.'
+              : syncError || 'Your lesson and latest quiz progress are linked to your account.'}
+            {profileError ? ` Profile sync: ${profileError}` : ''}
+          </p>
+        </div>
+        {isAuthenticated && syncStatus === 'error' && (
+          <button type="button" onClick={retrySync} className="shrink-0 rounded-md border border-[#991B1B]/30 px-3 py-2 text-xs font-mono uppercase text-[#7F1D1D] hover:bg-[#FEE2E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#991B1B]">
+            Retry sync
+          </button>
+        )}
+        {!isAuthenticated && (
+          <Link to="/auth" className="shrink-0 rounded-md bg-[#242321] px-3 py-2 text-center text-xs font-mono uppercase text-[#F2EBDD] hover:bg-[#3D3A36]">
+            Sign in
+          </Link>
+        )}
       </section>
 
       {/* Overall Progress Hero Card */}
