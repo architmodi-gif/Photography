@@ -24,17 +24,17 @@ export default function LessonPage() {
   const course = coursesData.find((c) => c.id === courseId)
   if (!course) {
     return (
-      <div className="py-20 text-center space-y-4">
-        <h2 className="text-2xl font-serif text-[#242321]">Course not found</h2>
+      <section aria-labelledby="course-not-found-title" className="py-20 text-center space-y-4">
+        <h1 id="course-not-found-title" className="text-2xl font-serif text-[#242321]">Course not found</h1>
         <p className="text-sm text-[#6E675D]">This course could not be found.</p>
         <Link
           to="/learn"
-          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#242321] text-[#F2EBDD] font-mono text-xs uppercase tracking-wider hover:bg-[#3D3A36] transition-colors"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#242321] text-[#F2EBDD] font-mono text-xs uppercase tracking-wider hover:bg-[#3D3A36] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C77B43] focus-visible:ring-offset-2"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to courses</span>
         </Link>
-      </div>
+      </section>
     )
   }
 
@@ -43,17 +43,17 @@ export default function LessonPage() {
 
   if (!lesson) {
     return (
-      <div className="py-20 text-center space-y-4">
-        <h2 className="text-2xl font-serif text-[#242321]">Lesson Not Found</h2>
+      <section aria-labelledby="lesson-not-found-title" className="py-20 text-center space-y-4">
+        <h1 id="lesson-not-found-title" className="text-2xl font-serif text-[#242321]">Lesson not found</h1>
         <p className="text-sm text-[#6E675D]">This lesson is not part of this course.</p>
         <Link
           to="/learn"
-          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#242321] text-[#F2EBDD] font-mono text-xs uppercase tracking-wider hover:bg-[#3D3A36] transition-colors"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#242321] text-[#F2EBDD] font-mono text-xs uppercase tracking-wider hover:bg-[#3D3A36] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C77B43] focus-visible:ring-offset-2"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to courses</span>
         </Link>
-      </div>
+      </section>
     )
   }
 
@@ -62,9 +62,9 @@ export default function LessonPage() {
   const isCompleted = isLessonCompleted(course.id, lesson.id)
 
   return (
-    <div className="space-y-8 sm:space-y-12 pb-24 max-w-4xl mx-auto">
+    <section aria-labelledby="lesson-title" className="space-y-8 sm:space-y-12 pb-24 max-w-3xl mx-auto min-w-0">
       {/* Editorial Breadcrumb Navigation */}
-      <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-mono text-[#6E675D] border-b border-[#DCD3C4] pb-4">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-mono text-[#6E675D] border-b border-[#DCD3C4] pb-4">
         <Link
           to="/learn"
           className="hover:text-[#242321] transition-colors flex items-center space-x-1"
@@ -77,25 +77,26 @@ export default function LessonPage() {
           {course.volumeNumber}
         </span>
         <span>/</span>
-        <span className="text-[#242321] font-semibold truncate max-w-[140px] sm:max-w-none">
+        <span aria-current="page" className="text-[#242321] font-semibold truncate max-w-[140px] sm:max-w-none">
           Lesson {lesson.number}
         </span>
       </nav>
 
       {/* Lesson Header Masthead */}
       <header className="space-y-3 sm:space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center space-x-2 text-xs font-mono text-[#C77B43] tracking-widest uppercase font-semibold">
             <span>{course.volumeNumber}</span>
             <span>&bull;</span>
-              <span>LESSON {lesson.number} OF {String(course.lessons.length).padStart(2, '0')}</span>
+            <span>LESSON {lesson.number} OF {String(course.lessons.length).padStart(2, '0')}</span>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              aria-pressed={isCompleted}
               onClick={() => markLessonComplete(course.id, lesson.id)}
-              className={`flex items-center space-x-1.5 px-3 py-1 rounded text-xs font-mono uppercase tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#242321] ${
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded text-xs font-mono uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#242321] ${
                 isCompleted
                   ? 'bg-[#166534] text-white font-bold'
                   : 'bg-[#E8E0D0] text-[#242321] border border-[#DCD3C4] hover:bg-[#DDD4C3]'
@@ -112,7 +113,7 @@ export default function LessonPage() {
           </div>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl md:text-5xl font-serif text-[#242321] font-bold tracking-tight leading-[1.15]">
+        <h1 id="lesson-title" className="text-2xl sm:text-4xl md:text-5xl font-serif text-[#242321] font-bold tracking-tight leading-[1.15]">
           {lesson.title}
         </h1>
 
@@ -122,7 +123,7 @@ export default function LessonPage() {
       </header>
 
       {/* Main Editorial Article Body */}
-      <article className="prose prose-neutral max-w-none space-y-6 text-[#242321] font-sans text-sm sm:text-base leading-relaxed">
+      <article aria-label="Lesson content" className="prose prose-neutral max-w-prose space-y-6 text-[#242321] font-sans text-base leading-relaxed">
         {lesson.content
           .trim()
           .split('\n\n')
@@ -136,11 +137,11 @@ export default function LessonPage() {
       {/* Interactive Visual Comparator (The Core Educational Feature) */}
       {lesson.comparison && (
         <section className="pt-2">
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#C77B43] font-semibold flex items-center space-x-1.5">
+          <div className="mb-2">
+            <h2 className="font-mono text-xs uppercase tracking-widest text-[#C77B43] font-semibold flex items-center space-x-1.5">
               <Sliders className="w-3.5 h-3.5" />
               <span>Compare the examples</span>
-            </span>
+            </h2>
           </div>
 
           <BeforeAfterSlider
@@ -170,8 +171,9 @@ export default function LessonPage() {
           </div>
           <button
             type="button"
+            aria-expanded={showGridTool}
             onClick={() => setShowGridTool(!showGridTool)}
-            className="self-start sm:self-auto px-3 py-1.5 rounded text-xs font-mono bg-[#242321] text-[#F2EBDD] hover:bg-[#3D3A36] transition-colors focus:ring-2 focus:ring-[#242321]"
+            className="self-start sm:self-auto px-3 py-1.5 rounded text-xs font-mono bg-[#242321] text-[#F2EBDD] hover:bg-[#3D3A36] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#242321]"
           >
             {showGridTool ? 'Close guide' : 'Open guide'}
           </button>
@@ -214,9 +216,9 @@ export default function LessonPage() {
       {/* Volume Syllabus Chapter Navigator (Quick Index) */}
       <section className="border-t border-[#DCD3C4] pt-8 space-y-4">
         <div className="flex items-center justify-between">
-          <h4 className="font-mono text-xs uppercase tracking-wider text-[#6E675D] font-semibold">
+          <h2 className="font-mono text-xs uppercase tracking-wider text-[#6E675D] font-semibold">
             {course.title} lessons
-          </h4>
+          </h2>
           <span className="font-mono text-xs text-[#C77B43]">
             Lesson {lessonIndex + 1} of {course.lessons.length}
           </span>
@@ -230,6 +232,7 @@ export default function LessonPage() {
               <Link
                 key={item.id}
                 to={`/learn/${course.id}/${item.id}`}
+                aria-current={isCurrent ? 'page' : undefined}
                 className={`p-3 rounded-lg border text-xs transition-colors flex items-center justify-between ${
                   isCurrent
                     ? 'bg-[#242321] text-[#F2EBDD] border-[#242321] font-semibold shadow-sm'
@@ -263,11 +266,12 @@ export default function LessonPage() {
       </section>
 
       {/* Lesson Navigation Footer */}
-      <footer className="border-t-2 border-[#DCD3C4] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <nav aria-label="Lesson navigation" className="border-t-2 border-[#DCD3C4] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Previous Lesson */}
         {prevLesson ? (
           <Link
             to={`/learn/${course.id}/${prevLesson.id}`}
+            aria-label={`Previous lesson: ${prevLesson.title}`}
             className="w-full sm:w-auto flex items-center justify-center sm:justify-start space-x-2 px-4 py-2.5 rounded-lg border border-[#DCD3C4] bg-[#E8E0D0] hover:bg-[#DDD4C3] text-[#242321] font-mono text-xs uppercase tracking-wider transition-colors"
           >
             <ChevronLeft className="w-4 h-4 text-[#C77B43]" />
@@ -287,6 +291,7 @@ export default function LessonPage() {
         {nextLesson ? (
           <Link
             to={`/learn/${course.id}/${nextLesson.id}`}
+            aria-label={`Next lesson: ${nextLesson.title}`}
             className="w-full sm:w-auto flex items-center justify-center sm:justify-end space-x-2 px-5 py-2.5 rounded-lg bg-[#242321] hover:bg-[#3D3A36] text-[#F2EBDD] font-mono text-xs uppercase tracking-wider transition-colors shadow-sm"
           >
             <span>Next lesson</span>
@@ -301,7 +306,7 @@ export default function LessonPage() {
             <span>Take course quiz &rarr;</span>
           </Link>
         )}
-      </footer>
-    </div>
+      </nav>
+    </section>
   )
 }

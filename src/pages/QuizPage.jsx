@@ -1,16 +1,13 @@
 import { useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import {
   Award,
   CheckCircle2,
   XCircle,
-  HelpCircle,
   ArrowRight,
   RotateCcw,
   BookOpen,
   ArrowLeft,
-  ChevronRight,
-  Check,
   AlertCircle
 } from 'lucide-react'
 import { coursesData } from '../data/coursesData'
@@ -18,7 +15,6 @@ import { useLearning } from '../context'
 
 export default function QuizPage() {
   const { courseId } = useParams()
-  const navigate = useNavigate()
   const { saveQuizResult } = useLearning()
 
   // Find course and its quiz
@@ -34,17 +30,17 @@ export default function QuizPage() {
 
   if (!course || !course.quiz) {
     return (
-      <div className="py-20 text-center space-y-4">
-        <h2 className="text-2xl font-serif text-[#242321]">Quiz Not Found</h2>
+      <section aria-labelledby="quiz-not-found-title" className="py-20 text-center space-y-4">
+        <h1 id="quiz-not-found-title" className="text-2xl font-serif text-[#242321]">Quiz not found</h1>
         <p className="text-sm text-[#6E675D]">This quiz could not be found.</p>
         <Link
           to="/learn"
-          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#242321] text-[#F2EBDD] font-mono text-xs uppercase tracking-wider"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#242321] text-[#F2EBDD] font-mono text-xs uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C77B43] focus-visible:ring-offset-2"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to courses</span>
         </Link>
-      </div>
+      </section>
     )
   }
 
@@ -56,6 +52,7 @@ export default function QuizPage() {
   const correctCount = userAnswers.filter((a) => a.isCorrect).length
   const scorePercent = Math.round((correctCount / totalQuestions) * 100)
   const hasPassed = scorePercent >= quiz.passingScore
+  const questionProgress = Math.round((currentQuestionIndex / totalQuestions) * 100)
 
   const handleSelectOption = (idx) => {
     if (isAnswerSubmitted) return
@@ -100,9 +97,9 @@ export default function QuizPage() {
   }
 
   return (
-    <div className="space-y-8 sm:space-y-12 pb-24 max-w-3xl mx-auto">
+    <div className="space-y-8 sm:space-y-12 pb-24 max-w-3xl mx-auto min-w-0">
       {/* Editorial Header / Breadcrumb */}
-      <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-mono text-[#6E675D] border-b border-[#DCD3C4] pb-4">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-mono text-[#6E675D] border-b border-[#DCD3C4] pb-4">
         <Link
           to="/learn"
           className="hover:text-[#242321] transition-colors flex items-center space-x-1"
@@ -118,7 +115,7 @@ export default function QuizPage() {
           {course.volumeNumber}
         </Link>
         <span>/</span>
-        <span className="text-[#242321] font-semibold">Course quiz</span>
+        <span aria-current="page" className="text-[#242321] font-semibold">Course quiz</span>
       </nav>
 
       {/* Main Examination Canvas */}
@@ -145,12 +142,20 @@ export default function QuizPage() {
                 <span>
                   Question {String(currentQuestionIndex + 1).padStart(2, '0')} of {String(totalQuestions).padStart(2, '0')}
                 </span>
-                <span>{Math.round(((currentQuestionIndex) / totalQuestions) * 100)}% Completed</span>
+                <span>{questionProgress}% Completed</span>
               </div>
-              <div className="w-full h-1.5 bg-[#DCD3C4] rounded-full overflow-hidden">
+              <div
+                role="progressbar"
+                aria-label="Quiz progress"
+                aria-valuemin={0}
+                aria-valuemax={totalQuestions}
+                aria-valuenow={currentQuestionIndex}
+                aria-valuetext={`${currentQuestionIndex} of ${totalQuestions} questions completed`}
+                className="w-full h-1.5 bg-[#DCD3C4] rounded-full overflow-hidden"
+              >
                 <div
                   className="h-full bg-[#C77B43] transition-all duration-300"
-                  style={{ width: `${((currentQuestionIndex + 1) / totalQuestions) * 100}%` }}
+                  style={{ width: `${questionProgress}%` }}
                 />
               </div>
             </div>
@@ -163,13 +168,13 @@ export default function QuizPage() {
               <span className="font-mono text-[11px] text-[#6E675D] uppercase tracking-wider block">
                 Technical Query #{currentQuestionIndex + 1}
               </span>
-              <h2 className="text-lg sm:text-xl font-serif text-[#242321] font-bold leading-snug">
+              <h2 id="current-question-title" className="text-lg sm:text-xl font-serif text-[#242321] font-bold leading-snug">
                 {currentQ.question}
               </h2>
             </div>
 
             {/* Multiple Choice Options */}
-            <div className="space-y-3 pt-2">
+            <div role="group" aria-labelledby="current-question-title" className="space-y-3 pt-2">
               {currentQ.options.map((optionText, idx) => {
                 const optionLetter = String.fromCharCode(65 + idx) // 'A', 'B', 'C', 'D'
                 const isSelected = selectedOption === idx
@@ -194,9 +199,10 @@ export default function QuizPage() {
                   <button
                     key={idx}
                     type="button"
+                    aria-pressed={isSelected}
                     disabled={isAnswerSubmitted}
                     onClick={() => handleSelectOption(idx)}
-                    className={`w-full text-left p-3.5 sm:p-4 rounded-lg border transition-all flex items-start space-x-3.5 focus:outline-none focus:ring-2 focus:ring-[#242321] ${optionStyle}`}
+                    className={`w-full text-left p-3.5 sm:p-4 rounded-lg border transition-all flex items-start space-x-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#242321] ${optionStyle}`}
                   >
                     <span
                       className={`font-mono text-xs font-bold w-6 h-6 rounded flex items-center justify-center shrink-0 mt-0.5 ${
@@ -228,6 +234,9 @@ export default function QuizPage() {
             {/* Pedagogical Explanation Rationale (Shown after submission) */}
             {isAnswerSubmitted && (
               <div
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
                 className={`p-4 rounded-lg border text-xs sm:text-sm space-y-1.5 transition-all ${
                   selectedOption === currentQ.correctIndex
                     ? 'border-[#166534] bg-[#DCFCE7] text-[#14532D]'
@@ -285,7 +294,9 @@ export default function QuizPage() {
         /* Examination Completion & Grading Report Screen */
         <section className="space-y-8">
           {/* Certificate / Verdict Plate */}
-          <div
+          <section
+            aria-labelledby="quiz-result-title"
+            aria-live="polite"
             className={`p-6 sm:p-10 rounded-xl border text-center space-y-4 shadow-sm ${
               hasPassed
                 ? 'bg-[#E8E0D0] border-[#166534]'
@@ -300,7 +311,7 @@ export default function QuizPage() {
               <span className="font-mono text-xs uppercase tracking-widest text-[#6E675D]">
                 {course.volumeNumber} EXAMINATION RESULT
               </span>
-              <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#242321]">
+              <h2 id="quiz-result-title" className="text-2xl sm:text-4xl font-serif font-bold text-[#242321]">
                 {hasPassed ? 'Quiz passed' : 'Keep practising'}
               </h2>
             </div>
@@ -365,7 +376,7 @@ export default function QuizPage() {
                 </>
               )}
             </div>
-          </div>
+          </section>
 
           {/* Detailed Question by Question Audit */}
           <div className="space-y-4 pt-4">

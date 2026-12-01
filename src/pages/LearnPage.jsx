@@ -2,16 +2,15 @@ import { Link } from 'react-router-dom'
 import {
   BookOpen,
   Clock,
-  ChevronRight,
   Award,
   Layers,
   Camera,
   CheckCircle2,
-  Sliders,
   ArrowRight
 } from 'lucide-react'
 import { coursesData } from '../data/coursesData'
 import { useLearning } from '../context'
+import { HorizontalRail } from '../components/common'
 
 export default function LearnPage() {
   const { completedLessons, quizResults, isLessonCompleted } = useLearning()
@@ -52,8 +51,20 @@ export default function LearnPage() {
         </div>
       </section>
 
-      {/* Curriculum Grid: 2 Columns on Desktop, 1 Column on Mobile */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+      <section aria-labelledby="curriculum-title" className="space-y-4 sm:space-y-6 min-w-0">
+        <div className="border-b border-[#DCD3C4] pb-3 sm:pb-4">
+          <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-[#C77B43]">
+            The curriculum
+          </span>
+          <h2 id="curriculum-title" className="mt-1 font-serif text-2xl sm:text-3xl font-bold text-[#242321]">
+            Browse all six courses
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6E675D]">
+            Each course includes four lessons and a short quiz. Scroll through the collection, or open a lesson directly.
+          </p>
+        </div>
+
+        <HorizontalRail label="All six photography courses">
         {coursesData.map((course) => {
           const completedCount = course.lessons.filter((l) =>
             isLessonCompleted(course.id, l.id)
@@ -62,9 +73,9 @@ export default function LearnPage() {
           const isCourseComplete = completedCount === course.lessons.length && quizResult?.passed
 
           return (
-            <div
+            <article
               key={course.id}
-              className={`bg-[#E8E0D0] border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 group shadow-sm hover:shadow-md ${
+              className={`h-full bg-[#E8E0D0] border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 group shadow-sm hover:shadow-md ${
                 isCourseComplete ? 'border-[#166534]' : 'border-[#DCD3C4] hover:border-[#C77B43]/60'
               }`}
             >
@@ -106,11 +117,11 @@ export default function LearnPage() {
                 {/* Monograph Text Details */}
                 <div className="p-5 sm:p-7 space-y-4">
                   <div className="space-y-1.5">
-                    <h2 className="text-xl sm:text-2xl font-serif text-[#242321] font-bold group-hover:text-[#C77B43] transition-colors leading-snug">
+                    <h3 className="text-xl sm:text-2xl font-serif text-[#242321] font-bold group-hover:text-[#C77B43] transition-colors leading-snug">
                       <Link to={`/learn/${course.id}/${course.lessons[0].id}`}>
                         {course.title}
                       </Link>
-                    </h2>
+                    </h3>
                     <p className="text-xs sm:text-sm text-[#6E675D] font-sans leading-relaxed">
                       {course.description}
                     </p>
@@ -181,9 +192,10 @@ export default function LearnPage() {
                   <span>{quizResult?.passed ? `Passed (${quizResult.score}%)` : 'Take Quiz'}</span>
                 </Link>
               </div>
-            </div>
+            </article>
           )
         })}
+        </HorizontalRail>
       </section>
 
       {/* Editorial Pedagogical Philosophy Note */}
