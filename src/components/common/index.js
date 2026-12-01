@@ -1,2 +1,1 @@
-// Reusable UI components
-export {}
+export { default as HorizontalRail } from './HorizontalRail'

@@ -15,6 +15,7 @@
   /* Archival Neutral & Dividers */
   --color-sand-border: #DCD3C4;
   --color-sand-muted: #6E675D;
+  --color-deep-sand: #6E675D;
 
   /* Brand Accent (Darkroom Amber Safelight) */
   --color-orange-muted: #C77B43;
@@ -48,6 +49,12 @@ html, body {
 
 *, ::before, ::after {
   box-sizing: border-box;
+}
+
+/* Shared keyboard focus treatment; surface-specific classes below can refine it. */
+:where(a, button, input:not([type="hidden"]), select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #C77B43;
+  outline-offset: 3px;
 }
 
 /* Dual-Surface High-Contrast Focus Ring System */

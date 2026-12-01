@@ -56,11 +56,12 @@ export default function Header() {
         </NavLink>
 
         {/* Desktop / Tablet Navigation */}
-        <nav className="hidden md:flex items-center space-x-0.5 lg:space-x-1 shrink-0">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center space-x-0.5 lg:space-x-1 shrink-0">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === '/'}
               className={({ isActive }) =>
                 `px-1.5 lg:px-3 py-1.5 rounded-md text-[11px] lg:text-xs font-sans tracking-wide whitespace-nowrap transition-all focus-ring-ivory ${
                   isActive
@@ -78,8 +79,14 @@ export default function Header() {
         <div className="flex items-center shrink-0">
           <NavLink
             to="/dashboard"
-            className="flex items-center justify-center lg:space-x-2 h-8 sm:h-auto px-2 lg:px-3 py-1 sm:py-1.5 rounded-md bg-[#E8E0D0] hover:bg-[#DDD4C2] border border-[#DCD3C4] transition-colors focus-ring-ivory shadow-xs whitespace-nowrap"
-            title="Open Dashboard"
+            aria-label="Open Dashboard"
+            className={({ isActive }) =>
+              `flex items-center justify-center lg:space-x-2 h-8 sm:h-auto px-2 lg:px-3 py-1 sm:py-1.5 rounded-md border transition-colors focus-ring-ivory shadow-xs whitespace-nowrap ${
+                isActive
+                  ? 'bg-[#DDD4C2] border-[#C77B43] text-[#242321]'
+                  : 'bg-[#E8E0D0] hover:bg-[#DDD4C2] border-[#DCD3C4]'
+              }`
+            }
           >
             <div className="w-5 h-5 rounded-full bg-[#F2EBDD] border border-[#DCD3C4] flex items-center justify-center shrink-0">
               <User className="w-3 h-3 text-[#242321]" />

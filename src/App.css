@@ -1,1 +1,33 @@
-/* Photography Academy - Application Specific CSS (Cleaned for Phase 0) */
+/* Photography Academy - shared application interactions */
+
+.horizontal-rail {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 0.25rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.horizontal-rail[data-snap="false"] {
+  scroll-snap-type: none;
+}
+
+.horizontal-rail__item {
+  flex: 0 0 min(84vw, 24rem);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.safe-area-bottom {
+  padding-right: max(0.375rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.375rem, env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 48rem) {
+  .horizontal-rail__item {
+    flex-basis: min(40vw, 24rem);
+  }
+}

@@ -13,7 +13,10 @@ export default function BottomNav() {
   ]
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#F2EBDD]/95 backdrop-blur-lg border-t border-[#DCD3C4] px-1.5 py-1 safe-area-bottom shadow-lg w-full">
+    <nav
+      aria-label="Primary navigation"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#F2EBDD]/95 backdrop-blur-lg border-t border-[#DCD3C4] px-1.5 py-1 safe-area-bottom shadow-lg w-full"
+    >
       <div className="grid grid-cols-6 gap-0.5 max-w-md mx-auto items-center">
         {tabs.map((tab) => {
           const Icon = tab.icon
@@ -21,6 +24,7 @@ export default function BottomNav() {
             <NavLink
               key={tab.path}
               to={tab.path}
+              end={tab.path === '/'}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center py-1.5 px-0.5 rounded-md transition-all relative min-h-[46px] focus-ring-ivory ${
                   isActive
